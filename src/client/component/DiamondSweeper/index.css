@@ -1,62 +1,53 @@
 * {
   box-sizing: border-box;
+}
+body {
   margin: 0;
-  padding: 0;
-}
-
-ul {
-  padding: 0;
-  margin: 0;
-}
-
-li {
-  list-style: none;
-  margin: 0;
-}
-
-img {
-  max-width: 100%;
-}
-
-button {
-  font-size: 0.875rem;
-  border: 1px solid #222;
-  display: inline-block;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  padding: 1rem;
-  margin: 1rem 1.25rem;
-  transition: all 0.3s ease-out;
-  cursor: pointer;
-  outline: 0;
-  background: #fff;
-}
-
-button:hover {
-  color: #fff;
-  background-color: #222;
-}
-
-.diamond-sweeper-container {
+  background:
+    radial-gradient(ellipse at top, #163950, transparent 70%), #081427;
+  color: #f4faff;
+  font: 16px system-ui;
   text-align: center;
-  max-width: 800px;
-  margin: 0 auto;
+  min-height: 100vh;
 }
-
-.diamond-sweeper-container h1 {
-  font-size: 1.75rem;
-  margin-bottom: 0.5rem;
+.diamond-sweeper-container {
+  width: min(94vw, 480px);
+  margin: auto;
+  padding: 4vh 0;
 }
-
-.diamond-sweeper-container p {
-  font-size: 1rem;
+h1 {
+  font-size: clamp(30px, 7vw, 42px);
+  letter-spacing: -0.05em;
+  margin: 6px 0;
+}
+p {
+  color: #bbd1e7;
+  margin: 0 auto 20px;
+  max-width: 39ch;
   line-height: 1.5;
 }
-
-
-@media only screen and (max-width: 800px) {
-  .diamond-sweeper-container {
-    max-width: 95vw;
-    padding: 1.5rem;
-  }
+button,
+summary {
+  cursor: pointer;
+  font: inherit;
+}
+button:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #ffd767;
+  outline-offset: 2px;
+}
+.gem {
+  display: inline-block;
+  width: 32px;
+  aspect-ratio: 1.2;
+  clip-path: polygon(20% 0, 80% 0, 100% 35%, 50% 100%, 0 35%);
+  background: conic-gradient(
+    from 45deg at 50% 35%,
+    #bffff9 12.5%,
+    #2fc5b8 0 33%,
+    #72ffed 0 42%,
+    #1eaaad 0 62.5%,
+    #fff 0 75%,
+    #60eded 0
+  );
 }

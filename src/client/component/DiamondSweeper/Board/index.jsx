@@ -65,6 +65,7 @@ class Board extends React.Component {
   jumpTo = (step, desc) => {
     this.setState({
       stepNumber: step,
+      lastClicked: null,
       notificationMessage: desc,
     });
   };
@@ -73,7 +74,7 @@ class Board extends React.Component {
   saveProgress = () => {
     localStorage.setItem(
       "diamondSweeper",
-      JSON.stringify([...this.state.history])
+      JSON.stringify(this.state.history.slice(0, this.state.stepNumber + 1)),
     );
 
     this.setState({
@@ -89,8 +90,8 @@ class Board extends React.Component {
   loadButtons = () => {
     return (
       <div className="btn-container">
-        <button onClick={this.saveProgress}>SAVE</button>
-        <button onClick={this.clearBoard}>RESET</button>
+        <button onClick={this.saveProgress}>Save game</button>
+        <button onClick={this.clearBoard}>New game</button>
       </div>
     );
   };
@@ -130,12 +131,19 @@ class Board extends React.Component {
 
     // cal the nearest hidden diamond
     const unopenedDiamondIndexes = this.diamondIndexes.filter(
-      (idx) => !squares[idx].opened
+      (idx) => !squares[idx].opened,
     );
 
     return (
       <>
-        <h4 className="score">Score: {score}</h4>
+        <div className="score" role="status">
+          <span>
+            ◆ {this.props.BOARD_SIZE - unopenedDiamondIndexes.length} /{" "}
+            {this.props.BOARD_SIZE}
+          </span>
+          <span>Moves {this.state.stepNumber}</span>
+          <span>Score {score}</span>
+        </div>
         <ul className="board">
           {squares.map((square, index) => (
             <Square
@@ -152,12 +160,13 @@ class Board extends React.Component {
         </ul>
 
         {this.loadButtons()}
-        <div className="status-info">
+        <details className="status-info">
+          <summary>Move history</summary>
           <ol>{this.getStepList()}</ol>
-        </div>
+        </details>
         {isComplete && (
           <Modal
-            heading="GAME OVER!"
+            heading="All diamonds found!"
             body={`Score: ${score} `}
             buttonClick={{
               onClick: () => this.onModalClick(),

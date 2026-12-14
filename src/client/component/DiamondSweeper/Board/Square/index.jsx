@@ -1,39 +1,19 @@
 import React from "react";
-import { DIAMOND, QUESTION } from "../../constants";
-import diamond from "../../../../../assets/diamond.png";
-import arrow from "../../../../../assets/arrow.png";
-import question from "../../../../../assets/question.png";
+import { DIAMOND } from "../../constants";
 import "./index.css";
-
 const getDirection = (diamondIndexes, index, size) => {
   var nearestIndex = diamondIndexes.find(
-    (item) => Math.floor(item / size) === Math.floor(index / size)
+    (item) => Math.floor(item / size) === Math.floor(index / size),
   );
   var isSquareAbove = diamondIndexes.find(
-    (item) => Math.floor(item / size) < Math.floor(index / size)
+    (item) => Math.floor(item / size) < Math.floor(index / size),
   );
   if (nearestIndex > -1) {
     return nearestIndex > index ? "right" : "left";
-  } else if (isSquareAbove) {
+  } else if (isSquareAbove !== undefined) {
     return "top";
   } else {
     return "bottom";
-  }
-};
-
-const getImgURL = (value, lastClicked) => {
-  switch (value) {
-    case DIAMOND:
-      return diamond;
-
-    case QUESTION:
-      return question;
-
-    default:
-      if (lastClicked) {
-        return arrow;
-      }
-      return;
   }
 };
 
@@ -47,30 +27,33 @@ const Square = ({
   boardSize,
 }) => {
   const direction = getDirection(diamondIndexes, index, boardSize);
+
+  const hint = { left: "←", right: "→", top: "↑", bottom: "↓" }[direction];
+  const found = opened && value === DIAMOND;
+  const label = !opened
+    ? "Covered"
+    : found
+      ? "Diamond"
+      : lastClicked
+        ? "Arrow " + direction
+        : "Empty";
   return (
-    <li
-      onClick={(e) => {
-        if (opened) {
-          return;
-        }
-        updateScore(index);
-      }}
-      className={opened ? "flip-square open" : "flip-square"}>
-      <div className="swap-holder">
+    <li>
+      <button
+        className={found ? "found" : ""}
+        disabled={opened}
+        aria-label={`Tile ${index + 1}: ${label}`}
+        onClick={() => updateScore(index)}
+      >
         {!opened ? (
-          <img alt={QUESTION} className="swap" src={getImgURL(QUESTION)} />
-        ) : lastClicked || value === DIAMOND ? (
-          <img
-            alt={value}
-            className={
-              lastClicked && value !== DIAMOND ? `${direction} back` : "back"
-            }
-            src={getImgURL(value, lastClicked)}
-          />
+          "?"
+        ) : found ? (
+          <span className="gem" />
+        ) : lastClicked ? (
+          hint
         ) : null}
-      </div>
+      </button>
     </li>
   );
 };
-
 export default Square;
