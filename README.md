@@ -1,63 +1,24 @@
 # Diamond Sweeper
 
-### Install
-`npm install`
+Find eight diamonds on an 8 × 8 board. Each tile you open costs one point. The last empty tile shows a directional hint. Your final score is the number of unopened tiles.
 
-### Usage
-`npm start`
+## Play
 
-# Diamond Sweeper
+Select a tile with a pointer, or focus it with Tab and press Enter or Space. Open **Move history** to rewind. Choosing a tile from an earlier position replaces the later moves.
 
-## Problem Statement
+**Save game** stores the selected position in this browser. Reload to resume. **New game** clears the save and starts a fresh board. If storage is unavailable you can still play in the current tab.
 
-The goal of this exercise is to build a game.
+## Develop
 
-The rules of the game are as follows:
+Use Node.js 24.15 or later in the 24.x series and npm.
 
-* The game board has 8x8 squares (initially, all represented by question marks)
-* There are 8 diamonds hidden on the board, each diamond behind one of the squares
-* When the user clicks on a square
-    * If the square was hiding a diamond, the diamond appears
-    * Otherwise, the square is opened, and blank
-* The game ends when all diamonds are found. The user's score is the number of squares still left unturned.
+```sh
+npm ci
+npm start
+```
 
-## Advanced: Adding Hints
+Open [the development board](http://localhost:3000/Diamond-Sweeper/). Run `npm test` to check board generation and `npm run build` to produce the offline-capable app in `build/`.
 
-Part II of this problem adds the ability to add hints to empty squares
+## Hosting
 
-* When the user clicks on a square
-    * If the square was not a diamond, then an arrow appears, pointing towards the nearest diamond
-    * Any arrows that were previously show become hidden
-
-## Starter App
-
-Provided is a simple application which can be used as a starter kit. It contains a simple UI for the above problem. Feel free to add any libraries or frameworks that you believe can help. Unit tests for any logic that the application contains is a bonus.
-
-Requirements:
-
-* node.js (the app was built against v8.1.4, but any node > 6 should work)
-* npm
-
-To start the Application:
-
-* Install the dependencies (via `yarn install` or `npm install`)
-* Compile Assets: `npm run compile`
-* Start the webserver: `npm start`
-* Visit `http://localhost:3000` to see the application
-
-If you have done the above steps correctly, you should see the below
-
-![Screenshot](./src/assets/Diamond-Sweeper.jpg)
-
-If you make a change, run the last two steps above to see it reflected.
-
-## Bonus Sections
-
-You may also choose to try some of the bonus parts of this problem:
-
-1. (UI) - Improve the board to semantic html. The default HTML provided uses tables.
-2. (UI) - Make the UI responsive.
-3. (Javascript) - Support the ability to save your progress, and load your last save.
-4. (Javascript) - Cover logic in your application with meaningful tests
-5. (Infra) - Get hot reloading working
-6. (Infra) - Get asset pipelining and minification working
+Netlify builds from `netlify.toml` and serves the app at the domain root. To reproduce that build locally run `NETLIFY=true npm run build`. The default build uses the GitHub Pages path `/Diamond-Sweeper/`. The `npm run deploy` command publishes that build to the Pages branch.

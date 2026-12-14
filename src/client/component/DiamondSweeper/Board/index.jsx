@@ -10,36 +10,45 @@ import "./board.css";
 class Board extends React.Component {
   constructor(props) {
     super(props);
-    // Get localStorage state
-    let historySquares = JSON.parse(localStorage.getItem("diamondSweeper"));
-    let squares;
-    // generating a new board, if localStorage is NULL
-    if (!historySquares) {
-      squares = randomizeBoard(props.BOARD_SIZE).map((item) => ({
-        value: item,
-        opened: false,
-      }));
-    } else {
-      squares = historySquares[historySquares.length - 1].squares.slice();
-    }
-    this.state = {
-      history: historySquares ? [...historySquares] : [{ squares }],
-      lastClicked: null,
-      notificationMessage: "",
-      stepNumber: 0,
-    };
-
-    // store Diamond Indices
-    this.diamondIndexes = squares.reduce((acc, item, idx) => {
-      if (item.value === DIAMOND) acc.push(idx);
-      return acc;
-    }, []);
+    this.state = this.initialState(true);
   }
 
-  componentDidMount() {
-    this.setState({
-      stepNumber: this.state.history.length - 1,
-    });
+  initialState(restore) {
+    const size = this.props.BOARD_SIZE;
+    if (restore) {
+      try {
+        const history = JSON.parse(localStorage.getItem("diamondSweeper"));
+        if (
+          Array.isArray(history) &&
+          history.length &&
+          history.every(
+            ({ squares }, step) =>
+              Array.isArray(squares) &&
+              squares.length === size ** 2 &&
+              squares.every(
+                (cell) =>
+                  typeof cell.opened === "boolean" &&
+                  [null, DIAMOND].includes(cell.value),
+              ) &&
+              squares.filter((cell) => cell.opened).length === step &&
+              squares.filter((cell) => cell.value === DIAMOND).length === size,
+          )
+        ) {
+          return {
+            history,
+            stepNumber: history.length - 1,
+            notificationMessage: "",
+          };
+        }
+      } catch {
+        // Private browsing or a damaged save must not block play.
+      }
+    }
+    const squares = randomizeBoard(size).map((value) => ({
+      value,
+      opened: false,
+    }));
+    return { history: [{ squares }], stepNumber: 0, notificationMessage: "" };
   }
 
   // update score on square click
@@ -49,7 +58,6 @@ class Board extends React.Component {
     const current = history[history.length - 1];
     const squares = current.squares.slice();
 
-    // const squares = [...this.state.squares];
     squares[index] = { ...squares[index], opened: true };
     this.setState({
       history: history.concat([
@@ -58,46 +66,51 @@ class Board extends React.Component {
         },
       ]),
       stepNumber: history.length,
-      lastClicked: index,
+      notificationMessage: "",
     });
   };
 
   jumpTo = (step, desc) => {
     this.setState({
       stepNumber: step,
+
       notificationMessage: desc,
     });
   };
 
   //save in local storage
   saveProgress = () => {
-    localStorage.setItem(
-      "diamondSweeper",
-      JSON.stringify([...this.state.history])
-    );
-
-    this.setState({
-      notificationMessage: "Progress saved!",
-    });
+    try {
+      localStorage.setItem(
+        "diamondSweeper",
+        JSON.stringify(this.state.history.slice(0, this.state.stepNumber + 1)),
+      );
+      this.setState({ notificationMessage: "Progress saved!" });
+    } catch {
+      this.setState({
+        notificationMessage:
+          "Storage unavailable. Keep this tab open to continue.",
+      });
+    }
   };
 
   clearBoard = () => {
-    localStorage.removeItem("diamondSweeper");
-    window.location.reload();
+    const next = this.initialState(false);
+    try {
+      localStorage.removeItem("diamondSweeper");
+    } catch {
+      next.notificationMessage = "The old save could not be removed.";
+    }
+    this.setState(next);
   };
 
   loadButtons = () => {
     return (
       <div className="btn-container">
-        <button onClick={this.saveProgress}>SAVE</button>
-        <button onClick={this.clearBoard}>RESET</button>
+        <button onClick={this.saveProgress}>Save game</button>
+        <button onClick={this.clearBoard}>New game</button>
       </div>
     );
-  };
-
-  onModalClick = () => {
-    localStorage.removeItem("diamondSweeper");
-    window.location.reload();
   };
 
   getStepList = () => {
@@ -116,9 +129,16 @@ class Board extends React.Component {
   };
 
   render() {
-    const { history, lastClicked } = this.state;
+    const { history, stepNumber } = this.state;
     const current = history[this.state.stepNumber];
-    const squares = current.squares.slice();
+    const squares = current.squares;
+    const lastClicked =
+      stepNumber === 0
+        ? -1
+        : squares.findIndex(
+            (cell, i) =>
+              cell.opened && !history[stepNumber - 1].squares[i].opened,
+          );
 
     // calculate score based on unopened
     const score = squares.filter((s) => !s.opened).length;
@@ -129,13 +149,20 @@ class Board extends React.Component {
       this.props.BOARD_SIZE;
 
     // cal the nearest hidden diamond
-    const unopenedDiamondIndexes = this.diamondIndexes.filter(
-      (idx) => !squares[idx].opened
+    const unopenedDiamondIndexes = squares.flatMap((cell, i) =>
+      !cell.opened && cell.value === DIAMOND ? [i] : [],
     );
 
     return (
       <>
-        <h4 className="score">Score: {score}</h4>
+        <div className="score" role="status">
+          <span>
+            ◆ {this.props.BOARD_SIZE - unopenedDiamondIndexes.length} /{" "}
+            {this.props.BOARD_SIZE}
+          </span>
+          <span>Moves {this.state.stepNumber}</span>
+          <span>Score {score}</span>
+        </div>
         <ul className="board">
           {squares.map((square, index) => (
             <Square
@@ -152,15 +179,16 @@ class Board extends React.Component {
         </ul>
 
         {this.loadButtons()}
-        <div className="status-info">
+        <details className="status-info">
+          <summary>Move history</summary>
           <ol>{this.getStepList()}</ol>
-        </div>
+        </details>
         {isComplete && (
           <Modal
-            heading="GAME OVER!"
+            heading="All diamonds found!"
             body={`Score: ${score} `}
             buttonClick={{
-              onClick: () => this.onModalClick(),
+              onClick: this.clearBoard,
               text: "Restart",
             }}
           />
