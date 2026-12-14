@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/Diamond-Sweeper/sw.js', { scope: '/Diamond-Sweeper/' })})}
